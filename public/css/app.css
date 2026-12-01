@@ -1,0 +1,226 @@
+:root {
+    --inst-primary: #1B396A;
+    --inst-primary-dark: #12284B;
+    --inst-accent: #7A1C33;
+    --inst-success: #1E7E34;
+    --inst-bg: #F4F6F9;
+    --inst-sidebar-width: 265px;
+    --inst-border: #E2E8F0;
+}
+
+body {
+    background-color: var(--inst-bg);
+    color: #1E293B;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    min-height: 100vh;
+}
+
+/* Layout principal */
+.app-wrapper {
+    display: flex;
+    min-height: 100vh;
+}
+
+.app-sidebar {
+    width: var(--inst-sidebar-width);
+    background: linear-gradient(180deg, var(--inst-primary) 0%, var(--inst-primary-dark) 100%);
+    color: #FFFFFF;
+    flex-shrink: 0;
+    z-index: 1045;
+}
+
+@media (min-width: 992px) {
+    .app-sidebar {
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        overflow-y: auto;
+    }
+}
+
+.app-sidebar .sidebar-brand {
+    padding: 1.25rem 1.25rem 1rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.app-sidebar .sidebar-brand-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    background-color: rgba(255, 255, 255, 0.16);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.35rem;
+}
+
+.app-sidebar .nav-section-title {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.55);
+    padding: 0.9rem 1.25rem 0.35rem;
+}
+
+.app-sidebar .nav-link {
+    color: rgba(255, 255, 255, 0.85);
+    padding: 0.6rem 1.25rem;
+    margin: 0.12rem 0.65rem;
+    border-radius: 0.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    font-size: 0.92rem;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.app-sidebar .nav-link:hover {
+    background-color: rgba(255, 255, 255, 0.12);
+    color: #FFFFFF;
+}
+
+.app-sidebar .nav-link.active {
+    background-color: var(--inst-accent);
+    color: #FFFFFF;
+    font-weight: 600;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
+}
+
+.app-main {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.app-navbar {
+    background-color: #FFFFFF;
+    border-bottom: 1px solid var(--inst-border);
+    padding: 0.75rem 1.5rem;
+    position: sticky;
+    top: 0;
+    z-index: 1020;
+}
+
+.app-content {
+    flex: 1 0 auto;
+    padding: 1.5rem;
+}
+
+.app-footer {
+    background-color: #FFFFFF;
+    border-top: 1px solid var(--inst-border);
+    padding: 0.85rem 1.5rem;
+    font-size: 0.85rem;
+    color: #64748B;
+}
+
+/* Tarjetas e iconos institucionales */
+.card-inst {
+    border: 1px solid var(--inst-border);
+    border-radius: 0.75rem;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    background-color: #FFFFFF;
+}
+
+.kpi-card {
+    border: 1px solid var(--inst-border);
+    border-radius: 0.75rem;
+    border-left: 4px solid var(--inst-primary);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    transition: transform 0.15s ease;
+}
+
+.kpi-card:hover {
+    transform: translateY(-2px);
+}
+
+.kpi-card.kpi-accent {
+    border-left-color: var(--inst-accent);
+}
+
+.kpi-card.kpi-success {
+    border-left-color: var(--inst-success);
+}
+
+.kpi-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+}
+
+.btn-inst {
+    background-color: var(--inst-primary);
+    border-color: var(--inst-primary);
+    color: #FFFFFF;
+}
+
+.btn-inst:hover,
+.btn-inst:focus {
+    background-color: var(--inst-primary-dark);
+    border-color: var(--inst-primary-dark);
+    color: #FFFFFF;
+}
+
+.btn-accent {
+    background-color: var(--inst-accent);
+    border-color: var(--inst-accent);
+    color: #FFFFFF;
+}
+
+.btn-accent:hover,
+.btn-accent:focus {
+    background-color: #5E1426;
+    border-color: #5E1426;
+    color: #FFFFFF;
+}
+
+/* Pantalla de inicio de sesión */
+.login-page {
+    min-height: 100vh;
+    background: linear-gradient(135deg, var(--inst-primary) 0%, var(--inst-primary-dark) 60%, var(--inst-accent) 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+}
+
+.login-card {
+    width: 100%;
+    max-width: 430px;
+    border: none;
+    border-radius: 1rem;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.28);
+    overflow: hidden;
+}
+
+.login-card-header {
+    background-color: var(--inst-primary);
+    color: #FFFFFF;
+    padding: 1.75rem 1.5rem 1.25rem;
+    text-align: center;
+    border-bottom: 4px solid var(--inst-accent);
+}
+
+/* Tablas DataTables */
+table.dataTable thead th {
+    background-color: #F8FAFC;
+    color: var(--inst-primary-dark);
+    font-weight: 600;
+    border-bottom: 2px solid var(--inst-border);
+}
+
+.badge-role-admin {
+    background-color: var(--inst-accent);
+    color: #FFFFFF;
+}
+
+.badge-role-docente {
+    background-color: var(--inst-primary);
+    color: #FFFFFF;
+}

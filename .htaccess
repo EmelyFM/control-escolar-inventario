@@ -1,0 +1,19 @@
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Bloquear acceso directo a directorios internos del patrón MVC y vendor
+    RewriteRule ^(config|core|database|models|controllers|views|vendor)(/|$) - [F,L,NC]
+</IfModule>
+
+# Bloquear archivos sensibles de configuración, dependencias y respaldo SQL
+<FilesMatch "(^composer\.(json|lock)$|\.(sql|log|md|bak|ini)$|^\.)">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
