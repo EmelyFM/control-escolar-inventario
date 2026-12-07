@@ -1,0 +1,29 @@
+# Variables de entorno y secretos (NUNCA subir a GitHub)
+.env
+*.env
+!.env.example
+backend/control-escolar-api/.env
+
+# Dependencias
+vendor/
+backend/control-escolar-api/vendor/
+node_modules/
+frontend/control-escolar-angular/node_modules/
+
+# Compilados y cachés
+frontend/control-escolar-angular/dist/
+frontend/control-escolar-angular/.angular/
+backend/control-escolar-api/writable/cache/*
+!backend/control-escolar-api/writable/cache/index.html
+backend/control-escolar-api/writable/logs/*
+!backend/control-escolar-api/writable/logs/index.html
+backend/control-escolar-api/writable/session/*
+!backend/control-escolar-api/writable/session/index.html
+backend/control-escolar-api/writable/debugbar/*
+backend/control-escolar-api/build/
+
+# Sistema operativo / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

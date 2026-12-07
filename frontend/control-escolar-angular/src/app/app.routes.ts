@@ -1,0 +1,119 @@
+import { Routes } from '@angular/router';
+import { authGuard } from './core/guards/auth.guard';
+import { roleGuard } from './core/guards/role.guard';
+import { MainLayoutComponent } from './shared/layout/main-layout.component';
+
+export const routes: Routes = [
+  {
+    path: 'login',
+    loadComponent: () =>
+      import('./features/auth/login.component').then((m) => m.LoginComponent),
+  },
+  {
+    path: '',
+    component: MainLayoutComponent,
+    canActivate: [authGuard],
+    children: [
+      { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
+      {
+        path: 'dashboard',
+        loadComponent: () =>
+          import('./features/dashboard/dashboard.component').then((m) => m.DashboardComponent),
+      },
+      {
+        path: 'grados',
+        canActivate: [roleGuard(['ADMIN'])],
+        loadComponent: () =>
+          import('./features/grados/grados.component').then((m) => m.GradosComponent),
+      },
+      {
+        path: 'grupos',
+        canActivate: [roleGuard(['ADMIN'])],
+        loadComponent: () =>
+          import('./features/grupos/grupos.component').then((m) => m.GruposComponent),
+      },
+      {
+        path: 'materias',
+        canActivate: [roleGuard(['ADMIN'])],
+        loadComponent: () =>
+          import('./features/materias/materias.component').then((m) => m.MateriasComponent),
+      },
+      {
+        path: 'ciclos',
+        canActivate: [roleGuard(['ADMIN'])],
+        loadComponent: () =>
+          import('./features/ciclos/ciclos.component').then((m) => m.CiclosComponent),
+      },
+      {
+        path: 'alumnos',
+        canActivate: [roleGuard(['ADMIN'])],
+        loadComponent: () =>
+          import('./features/alumnos/alumnos.component').then((m) => m.AlumnosComponent),
+      },
+      {
+        path: 'alumnos/mi-grupo',
+        canActivate: [roleGuard(['DOCENTE'])],
+        loadComponent: () =>
+          import('./features/alumnos/mi-grupo.component').then((m) => m.MiGrupoComponent),
+      },
+      {
+        path: 'docentes',
+        canActivate: [roleGuard(['ADMIN'])],
+        loadComponent: () =>
+          import('./features/docentes/docentes.component').then((m) => m.DocentesComponent),
+      },
+      {
+        path: 'inscripciones',
+        canActivate: [roleGuard(['ADMIN'])],
+        loadComponent: () =>
+          import('./features/inscripciones/inscripciones.component').then((m) => m.InscripcionesComponent),
+      },
+      {
+        path: 'asistencias',
+        loadComponent: () =>
+          import('./features/asistencias/asistencias.component').then((m) => m.AsistenciasComponent),
+      },
+      {
+        path: 'asistencias/pase-lista',
+        canActivate: [roleGuard(['DOCENTE'])],
+        loadComponent: () =>
+          import('./features/asistencias/pase-lista.component').then((m) => m.PaseListaComponent),
+      },
+      {
+        path: 'evaluaciones/periodos',
+        canActivate: [roleGuard(['ADMIN'])],
+        loadComponent: () =>
+          import('./features/evaluaciones/periodos.component').then((m) => m.PeriodosComponent),
+      },
+      {
+        path: 'evaluaciones/actividades',
+        canActivate: [roleGuard(['DOCENTE'])],
+        loadComponent: () =>
+          import('./features/evaluaciones/actividades.component').then((m) => m.ActividadesComponent),
+      },
+      {
+        path: 'calificaciones',
+        loadComponent: () =>
+          import('./features/calificaciones/calificaciones.component').then((m) => m.CalificacionesComponent),
+      },
+      {
+        path: 'reportes/boletas',
+        loadComponent: () =>
+          import('./features/reportes/boletas.component').then((m) => m.BoletasComponent),
+      },
+      {
+        path: 'reportes/estadisticas',
+        canActivate: [roleGuard(['ADMIN'])],
+        loadComponent: () =>
+          import('./features/reportes/estadisticas.component').then((m) => m.EstadisticasComponent),
+      },
+      {
+        path: 'incidencias',
+        canActivate: [roleGuard(['ADMIN'])],
+        loadComponent: () =>
+          import('./features/incidencias/incidencias.component').then((m) => m.IncidenciasComponent),
+      },
+    ],
+  },
+  { path: '**', redirectTo: 'dashboard' },
+];
