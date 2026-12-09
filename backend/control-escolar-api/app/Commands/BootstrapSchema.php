@@ -9,7 +9,7 @@ use CodeIgniter\CLI\CLI;
 use Config\Database;
 
 /**
- * Importa el esquema y datos semilla si la base de datos aún no tiene la tabla usuarios.
+ * Importa el esquema y datos semilla si la base de datos aún no tiene registros en usuarios.
  */
 class BootstrapSchema extends BaseCommand
 {
@@ -39,29 +39,45 @@ class BootstrapSchema extends BaseCommand
             return;
         }
 
-        $sql = file_get_contents($sqlFile);
-        $sql = preg_replace('/^\s*CREATE\s+DATABASE\b.*?;\s*$/im', '', (string) $sql);
-        $sql = preg_replace('/^\s*USE\s+`?sistema_esc`?\s*;\s*$/im', '', (string) $sql);
-
         $mysqli = $db->connID;
         if (!$mysqli instanceof \mysqli) {
             CLI::error('Se requiere conexión MySQLi.');
             return;
         }
 
-        if (!$mysqli->multi_query($sql)) {
-            CLI::error('Error importando SQL: ' . $mysqli->error);
-            return;
+        $raw = (string) file_get_contents($sqlFile);
+        $raw = preg_replace('/^\s*CREATE\s+DATABASE\b.*?;\s*$/im', '', $raw);
+        $raw = preg_replace('/^\s*USE\s+`?sistema_esc`?\s*;\s*$/im', '', (string) $raw);
+
+        // Ejecutar sentencia por sentencia soportando bloques DELIMITER $$ ... DELIMITER ;
+        $lines = preg_split('/\R/', (string) $raw) ?: [];
+        $delimiter = ';';
+        $buffer = '';
+
+        foreach ($lines as $line) {
+            $trimmed = trim($line);
+            if ($trimmed === '' || str_starts_with($trimmed, '--')) {
+                continue;
+            }
+            if (preg_match('/^DELIMITER\s+(\S+)$/i', $trimmed, $m)) {
+                $delimiter = $m[1];
+                continue;
+            }
+
+            $buffer .= $line . "\n";
+            $rtrimmed = rtrim($buffer);
+            if (str_ends_with($rtrimmed, $delimiter)) {
+                $stmt = substr($rtrimmed, 0, -strlen($delimiter));
+                $buffer = '';
+                if (trim($stmt) !== '' && !$mysqli->query($stmt)) {
+                    CLI::error('Error SQL: ' . $mysqli->error);
+                    return;
+                }
+            }
         }
 
-        do {
-            if ($result = $mysqli->store_result()) {
-                $result->free();
-            }
-        } while ($mysqli->more_results() && $mysqli->next_result());
-
-        if ($mysqli->errno) {
-            CLI::error('Error ejecutando sentencias SQL: ' . $mysqli->error);
+        if (trim($buffer) !== '' && !$mysqli->query($buffer)) {
+            CLI::error('Error SQL final: ' . $mysqli->error);
             return;
         }
 
