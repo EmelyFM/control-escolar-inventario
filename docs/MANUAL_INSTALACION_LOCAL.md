@@ -1,4 +1,4 @@
-# Manual de Instalación Local — Sistema de Control Escolar
+# Manual de Instalación Local — Sistema Control Escolar
 
 ## 1. Requisitos Previos
 * **PHP:** 8.2 o superior (con extensiones `mysqli`, `mbstring`, `intl`, `zip`, `gd` opcional).

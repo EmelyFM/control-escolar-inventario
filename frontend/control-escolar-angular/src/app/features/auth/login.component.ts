@@ -17,7 +17,7 @@ import { NotifyService } from '../../core/services/notify.service';
             <div class="d-inline-flex align-items-center justify-content-center rounded-circle bg-telesec-primary mb-3" style="width: 64px; height: 64px;">
               <i class="bi bi-mortarboard-fill fs-2"></i>
             </div>
-            <h4 class="fw-bold mb-1" style="color: #1B396A;">Control Escolar</h4>
+            <h4 class="fw-bold mb-1" style="color: #1B396A;">Sistema Control Escolar</h4>
             <p class="text-muted small mb-0">Escuela Telesecundaria — Acceso al Sistema</p>
           </div>
 

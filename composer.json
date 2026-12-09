@@ -1,5 +1,5 @@
 {
-    "name": "telesecundaria/control-escolar",
+    "name": "telesecundaria/sistema-control-escolar",
     "description": "Sistema Web de Control Escolar para Telesecundaria (PHP 8 MVC + MySQL)",
     "type": "project",
     "require": {

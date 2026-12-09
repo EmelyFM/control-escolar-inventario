@@ -113,6 +113,79 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/incidencias/incidencias.component').then((m) => m.IncidenciasComponent),
       },
+      // Inventario Escolar (exclusivo ADMIN)
+      {
+        path: 'inventario/dashboard',
+        canActivate: [roleGuard(['ADMIN'])],
+        loadComponent: () =>
+          import('./features/inventario/inventario-dashboard.component').then((m) => m.InventarioDashboardComponent),
+      },
+      {
+        path: 'inventario/productos',
+        canActivate: [roleGuard(['ADMIN'])],
+        loadComponent: () =>
+          import('./features/inventario/inventario-productos.component').then((m) => m.InventarioProductosComponent),
+      },
+      {
+        path: 'inventario/productos/nuevo',
+        canActivate: [roleGuard(['ADMIN'])],
+        loadComponent: () =>
+          import('./features/inventario/inventario-producto-form.component').then((m) => m.InventarioProductoFormComponent),
+      },
+      {
+        path: 'inventario/productos/editar/:id',
+        canActivate: [roleGuard(['ADMIN'])],
+        loadComponent: () =>
+          import('./features/inventario/inventario-producto-form.component').then((m) => m.InventarioProductoFormComponent),
+      },
+      {
+        path: 'inventario/categorias',
+        canActivate: [roleGuard(['ADMIN'])],
+        loadComponent: () =>
+          import('./features/inventario/inventario-categorias.component').then((m) => m.InventarioCategoriasComponent),
+      },
+      {
+        path: 'inventario/ubicaciones',
+        canActivate: [roleGuard(['ADMIN'])],
+        loadComponent: () =>
+          import('./features/inventario/inventario-ubicaciones.component').then((m) => m.InventarioUbicacionesComponent),
+      },
+      {
+        path: 'inventario/responsables',
+        canActivate: [roleGuard(['ADMIN'])],
+        loadComponent: () =>
+          import('./features/inventario/inventario-responsables.component').then((m) => m.InventarioResponsablesComponent),
+      },
+      {
+        path: 'inventario/asignaciones',
+        canActivate: [roleGuard(['ADMIN'])],
+        loadComponent: () =>
+          import('./features/inventario/inventario-asignaciones.component').then((m) => m.InventarioAsignacionesComponent),
+      },
+      {
+        path: 'inventario/movimientos',
+        canActivate: [roleGuard(['ADMIN'])],
+        loadComponent: () =>
+          import('./features/inventario/inventario-movimientos.component').then((m) => m.InventarioMovimientosComponent),
+      },
+      {
+        path: 'inventario/mantenimientos',
+        canActivate: [roleGuard(['ADMIN'])],
+        loadComponent: () =>
+          import('./features/inventario/inventario-mantenimientos.component').then((m) => m.InventarioMantenimientosComponent),
+      },
+      {
+        path: 'inventario/bajas',
+        canActivate: [roleGuard(['ADMIN'])],
+        loadComponent: () =>
+          import('./features/inventario/inventario-bajas.component').then((m) => m.InventarioBajasComponent),
+      },
+      {
+        path: 'inventario/reportes',
+        canActivate: [roleGuard(['ADMIN'])],
+        loadComponent: () =>
+          import('./features/inventario/inventario-reportes.component').then((m) => m.InventarioReportesComponent),
+      },
     ],
   },
   { path: '**', redirectTo: 'dashboard' },

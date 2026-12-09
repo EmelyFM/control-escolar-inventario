@@ -20,7 +20,7 @@ import { NotifyService } from '../../core/services/notify.service';
           <div class="d-flex align-items-center gap-2">
             <i class="bi bi-mortarboard-fill fs-4 text-warning"></i>
             <div>
-              <div class="fw-bold lh-1">Control Escolar</div>
+              <div class="fw-bold lh-1">Sistema Control Escolar</div>
               <small class="text-white-50">Telesecundaria</small>
             </div>
           </div>
@@ -77,6 +77,38 @@ import { NotifyService } from '../../core/services/notify.service';
             <a class="nav-link" routerLink="/incidencias" routerLinkActive="active" (click)="closeMobile()">
               <i class="bi bi-exclamation-triangle"></i> Incidencias
             </a>
+
+            <div class="text-uppercase text-white-50 small fw-semibold mt-3 mb-1 px-2">INVENTARIO ESCOLAR</div>
+            <a class="nav-link" routerLink="/inventario/dashboard" routerLinkActive="active" (click)="closeMobile()">
+              <i class="bi bi-pie-chart"></i> Dashboard de inventario
+            </a>
+            <a class="nav-link" routerLink="/inventario/productos" routerLinkActive="active" (click)="closeMobile()">
+              <i class="bi bi-box-seam"></i> Productos
+            </a>
+            <a class="nav-link" routerLink="/inventario/categorias" routerLinkActive="active" (click)="closeMobile()">
+              <i class="bi bi-tags"></i> Categorías
+            </a>
+            <a class="nav-link" routerLink="/inventario/ubicaciones" routerLinkActive="active" (click)="closeMobile()">
+              <i class="bi bi-geo-alt"></i> Ubicaciones
+            </a>
+            <a class="nav-link" routerLink="/inventario/responsables" routerLinkActive="active" (click)="closeMobile()">
+              <i class="bi bi-person-check"></i> Responsables
+            </a>
+            <a class="nav-link" routerLink="/inventario/asignaciones" routerLinkActive="active" (click)="closeMobile()">
+              <i class="bi bi-person-lines-fill"></i> Asignaciones
+            </a>
+            <a class="nav-link" routerLink="/inventario/movimientos" routerLinkActive="active" (click)="closeMobile()">
+              <i class="bi bi-arrow-left-right"></i> Movimientos
+            </a>
+            <a class="nav-link" routerLink="/inventario/mantenimientos" routerLinkActive="active" (click)="closeMobile()">
+              <i class="bi bi-tools"></i> Mantenimientos
+            </a>
+            <a class="nav-link" routerLink="/inventario/bajas" routerLinkActive="active" (click)="closeMobile()">
+              <i class="bi bi-archive"></i> Bajas
+            </a>
+            <a class="nav-link" routerLink="/inventario/reportes" routerLinkActive="active" (click)="closeMobile()">
+              <i class="bi bi-file-earmark-spreadsheet"></i> Reportes
+            </a>
           }
 
           @if (auth.isDocente()) {
@@ -116,7 +148,7 @@ import { NotifyService } from '../../core/services/notify.service';
               <i class="bi bi-list fs-5"></i>
             </button>
             <span class="fw-semibold text-secondary d-none d-sm-inline">
-              Sistema Web de Control Escolar — Telesecundaria
+              Sistema Control Escolar — Telesecundaria
             </span>
           </div>
 

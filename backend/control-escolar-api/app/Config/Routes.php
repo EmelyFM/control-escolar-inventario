@@ -15,7 +15,7 @@ $routes->group('api/v1', ['namespace' => 'App\Controllers\Api'], static function
         $row = $db->query('SELECT 1 AS ok')->getRowArray();
         return service('response')->setJSON([
             'success' => true,
-            'message' => 'API Control Escolar operativa.',
+            'message' => 'API Sistema Control Escolar operativa.',
             'data'    => ['db' => ((int) ($row['ok'] ?? 0)) === 1],
         ]);
     });
@@ -124,6 +124,52 @@ $routes->group('api/v1', ['namespace' => 'App\Controllers\Api'], static function
             $routes->post('', 'IncidenciaController::create');
             $routes->put('(:num)', 'IncidenciaController::update/$1');
             $routes->delete('(:num)', 'IncidenciaController::delete/$1');
+        });
+
+        // Inventario y Control de Activos Escolares (exclusivo ADMIN - RN-INV-01, RN-INV-14)
+        $routes->group('inventario', ['namespace' => 'App\Controllers\Api\Inventario', 'filter' => 'role:ADMIN'], static function (RouteCollection $routes): void {
+            $routes->get('dashboard', 'DashboardController::resumen');
+            $routes->get('auditoria', 'DashboardController::auditoria');
+
+            $routes->get('categorias', 'CategoriaController::index');
+            $routes->post('categorias', 'CategoriaController::create');
+            $routes->put('categorias/(:num)', 'CategoriaController::update/$1');
+            $routes->delete('categorias/(:num)', 'CategoriaController::delete/$1');
+
+            $routes->get('ubicaciones', 'UbicacionController::index');
+            $routes->post('ubicaciones', 'UbicacionController::create');
+            $routes->put('ubicaciones/(:num)', 'UbicacionController::update/$1');
+            $routes->delete('ubicaciones/(:num)', 'UbicacionController::delete/$1');
+
+            $routes->get('responsables', 'ResponsableController::index');
+            $routes->get('responsables/(:num)', 'ResponsableController::show/$1');
+            $routes->post('responsables', 'ResponsableController::create');
+            $routes->put('responsables/(:num)', 'ResponsableController::update/$1');
+            $routes->delete('responsables/(:num)', 'ResponsableController::delete/$1');
+
+            $routes->get('productos', 'ProductoController::index');
+            $routes->get('productos/(:num)', 'ProductoController::show/$1');
+            $routes->post('productos', 'ProductoController::create');
+            $routes->post('productos/(:num)', 'ProductoController::update/$1');
+            $routes->put('productos/(:num)', 'ProductoController::update/$1');
+            $routes->post('productos/(:num)/estatus', 'ProductoController::cambiarEstatus/$1');
+
+            $routes->get('asignaciones', 'AsignacionController::index');
+            $routes->post('asignaciones', 'AsignacionController::create');
+
+            $routes->get('movimientos', 'MovimientoController::index');
+            $routes->post('movimientos', 'MovimientoController::create');
+
+            $routes->get('mantenimientos', 'MantenimientoController::index');
+            $routes->post('mantenimientos', 'MantenimientoController::create');
+            $routes->put('mantenimientos/(:num)', 'MantenimientoController::update/$1');
+
+            $routes->get('bajas', 'BajaController::index');
+            $routes->post('bajas', 'BajaController::create');
+
+            $routes->get('reportes/datos', 'ReporteController::datos');
+            $routes->get('reportes/pdf', 'ReporteController::pdf');
+            $routes->get('reportes/excel', 'ReporteController::excel');
         });
     });
 });

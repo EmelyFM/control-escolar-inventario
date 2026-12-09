@@ -1,4 +1,4 @@
-# Documentación de Endpoints — API REST Control Escolar (`/api/v1`)
+# Documentación de Endpoints — API REST Sistema Control Escolar (`/api/v1`)
 
 Todas las respuestas siguen el formato estándar:
 ```json
@@ -85,3 +85,24 @@ Códigos HTTP utilizados: `200` (OK), `201` (Creado), `204` (Preflight CORS), `4
 | `GET` | `/api/v1/reportes/boleta-pdf` | JWT | Genera boleta individual PDF (`?id_inscripcion=`) |
 | `GET` | `/api/v1/reportes/estadisticas` | JWT + `ADMIN` | Estadísticas reales de aprobación para Chart.js |
 | `GET/POST/PUT/DELETE` | `/api/v1/incidencias` | JWT + `ADMIN` | Gestión de incidencias y participantes (RN-10) |
+
+## 6. Inventario y Control de Activos Escolares (Exclusivo `ADMIN`)
+Todos los endpoints bajo `/api/v1/inventario/*` requieren JWT válido y rol `ADMIN`. Cualquier petición con rol `DOCENTE` recibe `HTTP 403`.
+
+| Método | Endpoint | Auth / Rol | Descripción |
+|---|---|---|---|
+| `GET` | `/api/v1/inventario/dashboard` | JWT + `ADMIN` | KPIs, gráficas por categoría/ubicación y últimos movimientos |
+| `GET` | `/api/v1/inventario/auditoria` | JWT + `ADMIN` | Bitácora de auditoría del inventario |
+| `GET/POST/PUT/DELETE` | `/api/v1/inventario/categorias` | JWT + `ADMIN` | CRUD de categorías (bloquea borrado con productos asociados) |
+| `GET/POST/PUT/DELETE` | `/api/v1/inventario/ubicaciones` | JWT + `ADMIN` | CRUD de ubicaciones físicas (edificio, piso, área, aula, etc.) |
+| `GET/POST/PUT/DELETE` | `/api/v1/inventario/responsables` | JWT + `ADMIN` | CRUD de responsables y consulta de resguardos (`GET /{id}`) |
+| `GET/POST` | `/api/v1/inventario/productos` | JWT + `ADMIN` | Listado filtrado y alta con código automático `ESC-000001` |
+| `GET/PUT/POST` | `/api/v1/inventario/productos/{id}` | JWT + `ADMIN` | Detalle y edición de artículo (código inmutable) |
+| `POST` | `/api/v1/inventario/productos/{id}/estatus` | JWT + `ADMIN` | Cambio de estatus administrativo y estado físico con historial |
+| `GET/POST` | `/api/v1/inventario/asignaciones` | JWT + `ADMIN` | Historial y asignación de resguardos (bloquea inactivos RN-INV-08) |
+| `GET/POST` | `/api/v1/inventario/movimientos` | JWT + `ADMIN` | Historial inmutable y registro de entradas, salidas y traslados |
+| `GET/POST/PUT` | `/api/v1/inventario/mantenimientos` | JWT + `ADMIN` | Registro y seguimiento de mantenimientos preventivos/correctivos |
+| `GET/POST` | `/api/v1/inventario/bajas` | JWT + `ADMIN` | Baja definitiva conservando registro histórico (RN-INV-04) |
+| `GET` | `/api/v1/inventario/reportes/datos` | JWT + `ADMIN` | Datos filtrados para los 10 tipos de reportes |
+| `GET` | `/api/v1/inventario/reportes/pdf` | JWT + `ADMIN` | Descarga de reporte PDF (FPDF) con firmas |
+| `GET` | `/api/v1/inventario/reportes/excel` | JWT + `ADMIN` | Descarga de reporte Excel `.xlsx` (PhpSpreadsheet) |

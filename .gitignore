@@ -27,3 +27,4 @@ backend/control-escolar-api/build/
 Thumbs.db
 .vscode/
 .idea/
+*.zip

@@ -1,4 +1,4 @@
-# Sistema Web de Control Escolar para Telesecundaria
+# Sistema Control Escolar — Telesecundaria
 
 Sistema web desarrollado en **PHP 8+**, **MySQL/MariaDB (PDO)** y arquitectura **MVC (Modelo–Vista–Controlador)** pura, con operaciones asíncronas mediante **Fetch API + JSON**, interfaz **Bootstrap 5**, **DataTables**, **SweetAlert2**, **Chart.js**, **PhpSpreadsheet** (importación/exportación Excel) y **FPDF** (boletas PDF individuales).
 
