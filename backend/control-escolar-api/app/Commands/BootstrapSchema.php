@@ -22,15 +22,15 @@ class BootstrapSchema extends BaseCommand
         $db = Database::connect();
         $exists = $db->query("SHOW TABLES LIKE 'usuarios'")->getRowArray();
         if ($exists) {
-            $db->query(
-                "UPDATE usuarios SET password_hash = ? WHERE password_hash = ?",
-                [
-                    '$2y$12$MJMmdm5WTZ7IW3xd1KXYbOJCeMhTYxdVzDAEyq6IgWfyS/czTfq3C',
-                    '$2y$12$JVDLGRSbBLnYD7iNQC4gRezAIZK7DgOF8lDt7nGdNG/9h6x47tjEW',
-                ]
-            );
-            CLI::write('Base de datos ya inicializada.', 'green');
-            return;
+            $countRow = $db->query('SELECT COUNT(*) AS total FROM usuarios')->getRowArray();
+            if ((int) ($countRow['total'] ?? 0) > 0) {
+                $db->query(
+                    "UPDATE usuarios SET password_hash = ? WHERE username IN ('director', 'docente1', 'docente2', 'docente3')",
+                    ['$2y$12$MJMmdm5WTZ7IW3xd1KXYbOJCeMhTYxdVzDAEyq6IgWfyS/czTfq3C']
+                );
+                CLI::write('Base de datos ya inicializada.', 'green');
+                return;
+            }
         }
 
         $sqlFile = APPPATH . 'Database/control_escolar.sql';
