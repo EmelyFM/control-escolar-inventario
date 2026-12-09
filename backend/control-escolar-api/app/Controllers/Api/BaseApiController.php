@@ -19,13 +19,24 @@ abstract class BaseApiController extends BaseController
      */
     protected function getPayload(): array
     {
-        $json = $this->request->getJSON(true);
-        if (is_array($json)) {
-            return $json;
+        $post = $this->request->getPost();
+        if (is_array($post) && $post !== []) {
+            return $post;
         }
 
-        $post = $this->request->getPost();
-        return is_array($post) ? $post : [];
+        $contentType = strtolower($this->request->getHeaderLine('Content-Type'));
+        if (str_contains($contentType, 'application/json') || trim((string) $this->request->getBody()) !== '') {
+            try {
+                $json = $this->request->getJSON(true);
+                if (is_array($json)) {
+                    return $json;
+                }
+            } catch (\Throwable) {
+                // Ignorar cuerpo no-JSON (ej. multipart/form-data) y devolver arreglo vacío
+            }
+        }
+
+        return [];
     }
 
     protected function jsonResponse(bool $success, string $message, mixed $data = null, int $statusCode = 200): ResponseInterface
