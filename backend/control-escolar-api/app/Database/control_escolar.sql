@@ -395,10 +395,10 @@ DELIMITER ;
 -- ============================================================================
 
 INSERT INTO `usuarios` (`id_usuario`, `username`, `password_hash`, `rol`, `nombre_completo`, `activo`) VALUES
-(1, 'director', '$2y$12$JVDLGRSbBLnYD7iNQC4gRezAIZK7DgOF8lDt7nGdNG/9h6x47tjEW', 'ADMIN', 'Mtro. Carlos Eduardo Hernández Pérez', 1),
-(2, 'docente1', '$2y$12$JVDLGRSbBLnYD7iNQC4gRezAIZK7DgOF8lDt7nGdNG/9h6x47tjEW', 'DOCENTE', 'Prof. Roberto Ramírez Mendoza', 1),
-(3, 'docente2', '$2y$12$JVDLGRSbBLnYD7iNQC4gRezAIZK7DgOF8lDt7nGdNG/9h6x47tjEW', 'DOCENTE', 'Mtra. Patricia Morales Castillo', 1),
-(4, 'docente3', '$2y$12$JVDLGRSbBLnYD7iNQC4gRezAIZK7DgOF8lDt7nGdNG/9h6x47tjEW', 'DOCENTE', 'Prof. Alejandro Domínguez Vázquez', 1);
+(1, 'director', '$2y$12$MJMmdm5WTZ7IW3xd1KXYbOJCeMhTYxdVzDAEyq6IgWfyS/czTfq3C', 'ADMIN', 'Mtro. Carlos Eduardo Hernández Pérez', 1),
+(2, 'docente1', '$2y$12$MJMmdm5WTZ7IW3xd1KXYbOJCeMhTYxdVzDAEyq6IgWfyS/czTfq3C', 'DOCENTE', 'Prof. Roberto Ramírez Mendoza', 1),
+(3, 'docente2', '$2y$12$MJMmdm5WTZ7IW3xd1KXYbOJCeMhTYxdVzDAEyq6IgWfyS/czTfq3C', 'DOCENTE', 'Mtra. Patricia Morales Castillo', 1),
+(4, 'docente3', '$2y$12$MJMmdm5WTZ7IW3xd1KXYbOJCeMhTYxdVzDAEyq6IgWfyS/czTfq3C', 'DOCENTE', 'Prof. Alejandro Domínguez Vázquez', 1);
 
 INSERT INTO `docentes` (`id_docente`, `id_usuario`, `nombre`, `apellido_paterno`, `apellido_materno`, `activo`) VALUES
 (1, 2, 'Roberto', 'Ramírez', 'Mendoza', 1),
