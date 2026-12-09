@@ -12,16 +12,16 @@ import { NotifyService } from '../../core/services/notify.service';
     <div class="d-flex min-vh-100">
       <!-- Sidebar Desktop / Colapsable móvil -->
       <aside
-        class="app-sidebar d-flex flex-column p-3"
+        class="app-sidebar d-flex flex-column p-2"
         [class.d-none]="!sidebarOpen()"
         [class.d-lg-flex]="true"
       >
-        <div class="d-flex align-items-center justify-content-between mb-4 pb-3 border-bottom border-white border-opacity-25">
+        <div class="d-flex align-items-center justify-content-between mb-2 pb-2 border-bottom border-white border-opacity-25">
           <div class="d-flex align-items-center gap-2">
-            <i class="bi bi-mortarboard-fill fs-4 text-warning"></i>
+            <i class="bi bi-mortarboard-fill fs-5 text-warning"></i>
             <div>
-              <div class="fw-bold lh-1">Sistema Control Escolar</div>
-              <small class="text-white-50">Telesecundaria</small>
+              <div class="fw-bold lh-1 small">Sistema Control Escolar</div>
+              <small class="text-white-50" style="font-size: 0.72rem;">Telesecundaria</small>
             </div>
           </div>
           <button class="btn btn-sm btn-outline-light d-lg-none" (click)="sidebarOpen.set(false)">
@@ -35,80 +35,95 @@ import { NotifyService } from '../../core/services/notify.service';
           </a>
 
           @if (auth.isAdmin()) {
-            <div class="text-uppercase text-white-50 small fw-semibold mt-3 mb-1 px-2">Catálogos</div>
-            <a class="nav-link" routerLink="/ciclos" routerLinkActive="active" (click)="closeMobile()">
-              <i class="bi bi-calendar3"></i> Ciclos Escolares
-            </a>
-            <a class="nav-link" routerLink="/grados" routerLinkActive="active" (click)="closeMobile()">
-              <i class="bi bi-layers"></i> Grados
-            </a>
-            <a class="nav-link" routerLink="/grupos" routerLinkActive="active" (click)="closeMobile()">
-              <i class="bi bi-collection"></i> Grupos
-            </a>
-            <a class="nav-link" routerLink="/materias" routerLinkActive="active" (click)="closeMobile()">
-              <i class="bi bi-book"></i> Materias
-            </a>
+            <button type="button" class="sidebar-section-btn mt-1" (click)="secCatalogos.set(!secCatalogos())">
+              <span>Catálogos</span>
+              <i class="bi" [class.bi-chevron-down]="secCatalogos()" [class.bi-chevron-right]="!secCatalogos()"></i>
+            </button>
+            @if (secCatalogos()) {
+              <a class="nav-link" routerLink="/ciclos" routerLinkActive="active" (click)="closeMobile()">
+                <i class="bi bi-calendar3"></i> Ciclos Escolares
+              </a>
+              <a class="nav-link" routerLink="/grados" routerLinkActive="active" (click)="closeMobile()">
+                <i class="bi bi-layers"></i> Grados
+              </a>
+              <a class="nav-link" routerLink="/grupos" routerLinkActive="active" (click)="closeMobile()">
+                <i class="bi bi-collection"></i> Grupos
+              </a>
+              <a class="nav-link" routerLink="/materias" routerLinkActive="active" (click)="closeMobile()">
+                <i class="bi bi-book"></i> Materias
+              </a>
+            }
 
-            <div class="text-uppercase text-white-50 small fw-semibold mt-3 mb-1 px-2">Escolar</div>
-            <a class="nav-link" routerLink="/alumnos" routerLinkActive="active" (click)="closeMobile()">
-              <i class="bi bi-people"></i> Alumnos
-            </a>
-            <a class="nav-link" routerLink="/docentes" routerLinkActive="active" (click)="closeMobile()">
-              <i class="bi bi-person-badge"></i> Docentes y Grupos
-            </a>
-            <a class="nav-link" routerLink="/inscripciones" routerLinkActive="active" (click)="closeMobile()">
-              <i class="bi bi-card-checklist"></i> Inscripciones
-            </a>
-            <a class="nav-link" routerLink="/asistencias" routerLinkActive="active" (click)="closeMobile()">
-              <i class="bi bi-calendar-check"></i> Asistencias y Excel
-            </a>
-            <a class="nav-link" routerLink="/evaluaciones/periodos" routerLinkActive="active" (click)="closeMobile()">
-              <i class="bi bi-calendar-range"></i> Períodos
-            </a>
-            <a class="nav-link" routerLink="/calificaciones" routerLinkActive="active" (click)="closeMobile()">
-              <i class="bi bi-journal-check"></i> Calificaciones
-            </a>
-            <a class="nav-link" routerLink="/reportes/boletas" routerLinkActive="active" (click)="closeMobile()">
-              <i class="bi bi-file-earmark-pdf"></i> Boletas PDF
-            </a>
-            <a class="nav-link" routerLink="/reportes/estadisticas" routerLinkActive="active" (click)="closeMobile()">
-              <i class="bi bi-bar-chart-line"></i> Estadísticas
-            </a>
-            <a class="nav-link" routerLink="/incidencias" routerLinkActive="active" (click)="closeMobile()">
-              <i class="bi bi-exclamation-triangle"></i> Incidencias
-            </a>
+            <button type="button" class="sidebar-section-btn mt-1" (click)="secEscolar.set(!secEscolar())">
+              <span>Escolar</span>
+              <i class="bi" [class.bi-chevron-down]="secEscolar()" [class.bi-chevron-right]="!secEscolar()"></i>
+            </button>
+            @if (secEscolar()) {
+              <a class="nav-link" routerLink="/alumnos" routerLinkActive="active" (click)="closeMobile()">
+                <i class="bi bi-people"></i> Alumnos
+              </a>
+              <a class="nav-link" routerLink="/docentes" routerLinkActive="active" (click)="closeMobile()">
+                <i class="bi bi-person-badge"></i> Docentes y Grupos
+              </a>
+              <a class="nav-link" routerLink="/inscripciones" routerLinkActive="active" (click)="closeMobile()">
+                <i class="bi bi-card-checklist"></i> Inscripciones
+              </a>
+              <a class="nav-link" routerLink="/asistencias" routerLinkActive="active" (click)="closeMobile()">
+                <i class="bi bi-calendar-check"></i> Asistencias y Excel
+              </a>
+              <a class="nav-link" routerLink="/evaluaciones/periodos" routerLinkActive="active" (click)="closeMobile()">
+                <i class="bi bi-calendar-range"></i> Períodos
+              </a>
+              <a class="nav-link" routerLink="/calificaciones" routerLinkActive="active" (click)="closeMobile()">
+                <i class="bi bi-journal-check"></i> Calificaciones
+              </a>
+              <a class="nav-link" routerLink="/reportes/boletas" routerLinkActive="active" (click)="closeMobile()">
+                <i class="bi bi-file-earmark-pdf"></i> Boletas PDF
+              </a>
+              <a class="nav-link" routerLink="/reportes/estadisticas" routerLinkActive="active" (click)="closeMobile()">
+                <i class="bi bi-bar-chart-line"></i> Estadísticas
+              </a>
+              <a class="nav-link" routerLink="/incidencias" routerLinkActive="active" (click)="closeMobile()">
+                <i class="bi bi-exclamation-triangle"></i> Incidencias
+              </a>
+            }
 
-            <div class="text-uppercase text-white-50 small fw-semibold mt-3 mb-1 px-2">INVENTARIO ESCOLAR</div>
-            <a class="nav-link" routerLink="/inventario/dashboard" routerLinkActive="active" (click)="closeMobile()">
-              <i class="bi bi-pie-chart"></i> Dashboard de inventario
-            </a>
-            <a class="nav-link" routerLink="/inventario/productos" routerLinkActive="active" (click)="closeMobile()">
-              <i class="bi bi-box-seam"></i> Productos
-            </a>
-            <a class="nav-link" routerLink="/inventario/categorias" routerLinkActive="active" (click)="closeMobile()">
-              <i class="bi bi-tags"></i> Categorías
-            </a>
-            <a class="nav-link" routerLink="/inventario/ubicaciones" routerLinkActive="active" (click)="closeMobile()">
-              <i class="bi bi-geo-alt"></i> Ubicaciones
-            </a>
-            <a class="nav-link" routerLink="/inventario/responsables" routerLinkActive="active" (click)="closeMobile()">
-              <i class="bi bi-person-check"></i> Responsables
-            </a>
-            <a class="nav-link" routerLink="/inventario/asignaciones" routerLinkActive="active" (click)="closeMobile()">
-              <i class="bi bi-person-lines-fill"></i> Asignaciones
-            </a>
-            <a class="nav-link" routerLink="/inventario/movimientos" routerLinkActive="active" (click)="closeMobile()">
-              <i class="bi bi-arrow-left-right"></i> Movimientos
-            </a>
-            <a class="nav-link" routerLink="/inventario/mantenimientos" routerLinkActive="active" (click)="closeMobile()">
-              <i class="bi bi-tools"></i> Mantenimientos
-            </a>
-            <a class="nav-link" routerLink="/inventario/bajas" routerLinkActive="active" (click)="closeMobile()">
-              <i class="bi bi-archive"></i> Bajas
-            </a>
-            <a class="nav-link" routerLink="/inventario/reportes" routerLinkActive="active" (click)="closeMobile()">
-              <i class="bi bi-file-earmark-spreadsheet"></i> Reportes
-            </a>
+            <button type="button" class="sidebar-section-btn mt-1" (click)="secInventario.set(!secInventario())">
+              <span>INVENTARIO ESCOLAR</span>
+              <i class="bi" [class.bi-chevron-down]="secInventario()" [class.bi-chevron-right]="!secInventario()"></i>
+            </button>
+            @if (secInventario()) {
+              <a class="nav-link" routerLink="/inventario/dashboard" routerLinkActive="active" (click)="closeMobile()">
+                <i class="bi bi-pie-chart"></i> Dashboard de inventario
+              </a>
+              <a class="nav-link" routerLink="/inventario/productos" routerLinkActive="active" (click)="closeMobile()">
+                <i class="bi bi-box-seam"></i> Productos
+              </a>
+              <a class="nav-link" routerLink="/inventario/categorias" routerLinkActive="active" (click)="closeMobile()">
+                <i class="bi bi-tags"></i> Categorías
+              </a>
+              <a class="nav-link" routerLink="/inventario/ubicaciones" routerLinkActive="active" (click)="closeMobile()">
+                <i class="bi bi-geo-alt"></i> Ubicaciones
+              </a>
+              <a class="nav-link" routerLink="/inventario/responsables" routerLinkActive="active" (click)="closeMobile()">
+                <i class="bi bi-person-check"></i> Responsables
+              </a>
+              <a class="nav-link" routerLink="/inventario/asignaciones" routerLinkActive="active" (click)="closeMobile()">
+                <i class="bi bi-person-lines-fill"></i> Asignaciones
+              </a>
+              <a class="nav-link" routerLink="/inventario/movimientos" routerLinkActive="active" (click)="closeMobile()">
+                <i class="bi bi-arrow-left-right"></i> Movimientos
+              </a>
+              <a class="nav-link" routerLink="/inventario/mantenimientos" routerLinkActive="active" (click)="closeMobile()">
+                <i class="bi bi-tools"></i> Mantenimientos
+              </a>
+              <a class="nav-link" routerLink="/inventario/bajas" routerLinkActive="active" (click)="closeMobile()">
+                <i class="bi bi-archive"></i> Bajas
+              </a>
+              <a class="nav-link" routerLink="/inventario/reportes" routerLinkActive="active" (click)="closeMobile()">
+                <i class="bi bi-file-earmark-spreadsheet"></i> Reportes
+              </a>
+            }
           }
 
           @if (auth.isDocente()) {
@@ -175,6 +190,9 @@ export class MainLayoutComponent {
   readonly auth = inject(AuthService);
   private readonly notify = inject(NotifyService);
   readonly sidebarOpen = signal(false);
+  readonly secCatalogos = signal(true);
+  readonly secEscolar = signal(true);
+  readonly secInventario = signal(true);
 
   closeMobile(): void {
     this.sidebarOpen.set(false);
