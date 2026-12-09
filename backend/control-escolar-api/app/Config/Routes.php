@@ -173,3 +173,6 @@ $routes->group('api/v1', ['namespace' => 'App\Controllers\Api'], static function
         });
     });
 });
+
+// Fallback SPA Angular para rutas web (excluyendo api/*)
+$routes->get('(?!api(?:/|$)).*', 'Home::index');

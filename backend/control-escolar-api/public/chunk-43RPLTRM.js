@@ -1,0 +1,1 @@
+function c(t,n,r=!1){let o=URL.createObjectURL(t);if(r){window.open(o,"_blank","noopener"),setTimeout(()=>URL.revokeObjectURL(o),6e4);return}let e=document.createElement("a");e.href=o,e.download=n,document.body.appendChild(e),e.click(),document.body.removeChild(e),setTimeout(()=>URL.revokeObjectURL(o),5e3)}export{c as a};
