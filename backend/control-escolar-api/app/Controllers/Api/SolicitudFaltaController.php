@@ -147,8 +147,8 @@ final class SolicitudFaltaController extends BaseApiController
         $pdf->SetY(38);
         $pdf->SetTextColor(30, 30, 30);
 
-        $headers = ['#', 'Docente', 'Fecha Falta', 'Motivo', 'Estado', 'Respuesta', 'Confirmado Por', 'F. Confirmación'];
-        $widths = [10, 56, 24, 55, 24, 38, 28, 20];
+        $headers = ['#', 'Docente', 'Fecha Falta', 'Motivo', 'Estado', 'Respuesta', 'Confirmado Por', 'F. Confirmación', 'Firma del Docente'];
+        $widths = [8, 48, 22, 42, 22, 33, 25, 22, 33];
 
         $pdf->SetFillColor(235, 240, 248);
         $pdf->SetFont('Arial', 'B', 8);
@@ -159,45 +159,41 @@ final class SolicitudFaltaController extends BaseApiController
 
         $pdf->SetFont('Arial', '', 7.5);
         if ($items === []) {
-            $pdf->Cell(array_sum($widths), 8, $txt('No hay solicitudes registradas con los filtros aplicados.'), 1, 1, 'C');
+            $pdf->Cell(array_sum($widths), 9, $txt('No hay solicitudes registradas con los filtros aplicados.'), 1, 1, 'C');
         } else {
             foreach ($items as $idx => $r) {
                 $vals = [
                     (string) ($idx + 1),
-                    mb_strimwidth((string) ($r['docente_nombre'] ?? ''), 0, 34, '...'),
+                    mb_strimwidth((string) ($r['docente_nombre'] ?? ''), 0, 30, '...'),
                     (string) ($r['fecha_falta'] ?? ''),
-                    mb_strimwidth((string) ($r['motivo'] ?: '-'), 0, 34, '...'),
+                    mb_strimwidth((string) ($r['motivo'] ?: '-'), 0, 26, '...'),
                     (string) ($r['estado'] ?? ''),
-                    mb_strimwidth((string) ($r['mensaje_respuesta'] ?? ''), 0, 24, '...'),
-                    mb_strimwidth((string) ($r['confirmado_por_nombre'] ?: '-'), 0, 18, '...'),
+                    mb_strimwidth((string) ($r['mensaje_respuesta'] ?? ''), 0, 21, '...'),
+                    mb_strimwidth((string) ($r['confirmado_por_nombre'] ?: '-'), 0, 16, '...'),
                     $r['fecha_confirmacion'] ? substr((string) $r['fecha_confirmacion'], 0, 10) : '-',
+                    '',
                 ];
                 foreach ($vals as $i => $val) {
-                    $pdf->Cell($widths[$i], 6.5, $txt($val), 1, 0, $i === 0 || $i === 2 || $i === 4 ? 'C' : 'L');
+                    $pdf->Cell($widths[$i], 9, $txt($val), 1, 0, $i === 0 || $i === 2 || $i === 4 || $i === 7 ? 'C' : 'L');
                 }
                 $pdf->Ln();
             }
         }
 
-        // Dos cuadros vacíos para firma del Director y firma del Docente
+        // Cuadro vacío abajo de la tabla para firma de confirmación del Director
         $pdf->Ln(8);
         if ($pdf->GetY() > 155) {
             $pdf->AddPage();
         }
         $yBox = $pdf->GetY() + 2;
-        $boxWidth = 95;
+        $boxWidth = 100;
         $boxHeight = 28;
+        $xBox = 89.5;
 
-        // Cuadro vacío 1: Director
-        $pdf->Rect(25, $yBox, $boxWidth, $boxHeight);
+        $pdf->Rect($xBox, $yBox, $boxWidth, $boxHeight);
         $pdf->SetFont('Arial', 'B', 9);
-        $pdf->SetXY(25, $yBox + $boxHeight + 2);
-        $pdf->Cell($boxWidth, 5, $txt('Firma del Director'), 0, 0, 'C');
-
-        // Cuadro vacío 2: Docente
-        $pdf->Rect(158, $yBox, $boxWidth, $boxHeight);
-        $pdf->SetXY(158, $yBox + $boxHeight + 2);
-        $pdf->Cell($boxWidth, 5, $txt('Firma del Docente'), 0, 0, 'C');
+        $pdf->SetXY($xBox, $yBox + $boxHeight + 2);
+        $pdf->Cell($boxWidth, 5, $txt('Firma de Confirmación del Director'), 0, 0, 'C');
 
         $content = $pdf->Output('S', 'solicitudes_faltas_docentes.pdf');
         $filename = 'solicitudes_faltas_docentes_' . date('Ymd_His') . '.pdf';
@@ -221,7 +217,7 @@ final class SolicitudFaltaController extends BaseApiController
         $sheet->setCellValue('A2', 'Generado: ' . date('Y-m-d H:i:s'));
         $sheet->getStyle('A1')->getFont()->setBold(true)->setSize(13);
 
-        $headers = ['#', 'Docente', 'Fecha de Falta', 'Año', 'Motivo', 'Estado', 'Mensaje de Respuesta', 'Confirmado Por', 'Fecha Confirmación'];
+        $headers = ['#', 'Docente', 'Fecha de Falta', 'Año', 'Motivo', 'Estado', 'Mensaje de Respuesta', 'Confirmado Por', 'Fecha Confirmación', 'Firma del Docente'];
         $colLetter = static fn (int $idx): string => \PhpOffice\PhpSpreadsheet\Cell\Coordinate::stringFromColumnIndex($idx + 1);
 
         foreach ($headers as $i => $h) {
@@ -244,34 +240,32 @@ final class SolicitudFaltaController extends BaseApiController
                 $r['mensaje_respuesta'] ?? '',
                 $r['confirmado_por_nombre'] ?: '-',
                 $r['fecha_confirmacion'] ?: '-',
+                '',
             ];
             foreach ($vals as $i => $val) {
                 $sheet->setCellValue($colLetter($i) . $rowNum, $val);
             }
+            $sheet->getRowDimension($rowNum)->setRowHeight(24);
+            $sheet->getStyle("J{$rowNum}")->getBorders()->getOutline()->setBorderStyle(Border::BORDER_THIN);
             $rowNum++;
         }
 
         for ($i = 0; $i < count($headers); $i++) {
             $sheet->getColumnDimension($colLetter($i))->setAutoSize(true);
         }
+        $sheet->getColumnDimension('J')->setAutoSize(false);
+        $sheet->getColumnDimension('J')->setWidth(24);
 
-        // Dos cuadros vacíos con borde para firmas (Director y Docente)
+        // Cuadro vacío abajo de la tabla para firma de confirmación del Director
         $sigTop = $rowNum + 2;
         $sigBottom = $sigTop + 3;
 
-        $sheet->mergeCells("B{$sigTop}:D{$sigBottom}");
-        $sheet->getStyle("B{$sigTop}:D{$sigBottom}")->getBorders()->getOutline()->setBorderStyle(Border::BORDER_MEDIUM);
-        $sheet->setCellValue('B' . ($sigBottom + 1), 'Firma del Director');
-        $sheet->mergeCells('B' . ($sigBottom + 1) . ':D' . ($sigBottom + 1));
-        $sheet->getStyle('B' . ($sigBottom + 1))->getFont()->setBold(true);
-        $sheet->getStyle('B' . ($sigBottom + 1))->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
-
-        $sheet->mergeCells("F{$sigTop}:H{$sigBottom}");
-        $sheet->getStyle("F{$sigTop}:H{$sigBottom}")->getBorders()->getOutline()->setBorderStyle(Border::BORDER_MEDIUM);
-        $sheet->setCellValue('F' . ($sigBottom + 1), 'Firma del Docente');
-        $sheet->mergeCells('F' . ($sigBottom + 1) . ':H' . ($sigBottom + 1));
-        $sheet->getStyle('F' . ($sigBottom + 1))->getFont()->setBold(true);
-        $sheet->getStyle('F' . ($sigBottom + 1))->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+        $sheet->mergeCells("D{$sigTop}:G{$sigBottom}");
+        $sheet->getStyle("D{$sigTop}:G{$sigBottom}")->getBorders()->getOutline()->setBorderStyle(Border::BORDER_MEDIUM);
+        $sheet->setCellValue('D' . ($sigBottom + 1), 'Firma de Confirmación del Director');
+        $sheet->mergeCells('D' . ($sigBottom + 1) . ':G' . ($sigBottom + 1));
+        $sheet->getStyle('D' . ($sigBottom + 1))->getFont()->setBold(true);
+        $sheet->getStyle('D' . ($sigBottom + 1))->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
 
         $writer = new Xlsx($spreadsheet);
         ob_start();
