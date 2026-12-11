@@ -90,43 +90,6 @@ import { NotifyService } from '../../core/services/notify.service';
                 <i class="bi bi-calendar-x"></i> Faltas de Docentes
               </a>
             }
-
-            <button type="button" class="sidebar-section-btn mt-1" (click)="secInventario.set(!secInventario())">
-              <span>INVENTARIO ESCOLAR</span>
-              <i class="bi" [class.bi-chevron-down]="secInventario()" [class.bi-chevron-right]="!secInventario()"></i>
-            </button>
-            @if (secInventario()) {
-              <a class="nav-link" routerLink="/inventario/dashboard" routerLinkActive="active" (click)="closeMobile()">
-                <i class="bi bi-pie-chart"></i> Dashboard de inventario
-              </a>
-              <a class="nav-link" routerLink="/inventario/productos" routerLinkActive="active" (click)="closeMobile()">
-                <i class="bi bi-box-seam"></i> Productos
-              </a>
-              <a class="nav-link" routerLink="/inventario/categorias" routerLinkActive="active" (click)="closeMobile()">
-                <i class="bi bi-tags"></i> Categorías
-              </a>
-              <a class="nav-link" routerLink="/inventario/ubicaciones" routerLinkActive="active" (click)="closeMobile()">
-                <i class="bi bi-geo-alt"></i> Ubicaciones
-              </a>
-              <a class="nav-link" routerLink="/inventario/responsables" routerLinkActive="active" (click)="closeMobile()">
-                <i class="bi bi-person-check"></i> Responsables
-              </a>
-              <a class="nav-link" routerLink="/inventario/asignaciones" routerLinkActive="active" (click)="closeMobile()">
-                <i class="bi bi-person-lines-fill"></i> Asignaciones
-              </a>
-              <a class="nav-link" routerLink="/inventario/movimientos" routerLinkActive="active" (click)="closeMobile()">
-                <i class="bi bi-arrow-left-right"></i> Movimientos
-              </a>
-              <a class="nav-link" routerLink="/inventario/mantenimientos" routerLinkActive="active" (click)="closeMobile()">
-                <i class="bi bi-tools"></i> Mantenimientos
-              </a>
-              <a class="nav-link" routerLink="/inventario/bajas" routerLinkActive="active" (click)="closeMobile()">
-                <i class="bi bi-archive"></i> Bajas
-              </a>
-              <a class="nav-link" routerLink="/inventario/reportes" routerLinkActive="active" (click)="closeMobile()">
-                <i class="bi bi-file-earmark-spreadsheet"></i> Reportes
-              </a>
-            }
           }
 
           @if (auth.isDocente()) {
@@ -198,7 +161,6 @@ export class MainLayoutComponent {
   readonly sidebarOpen = signal(false);
   readonly secCatalogos = signal(true);
   readonly secEscolar = signal(true);
-  readonly secInventario = signal(true);
 
   closeMobile(): void {
     this.sidebarOpen.set(false);

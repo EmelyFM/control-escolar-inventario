@@ -14,15 +14,6 @@ USE `sistema_esc`;
 
 SET FOREIGN_KEY_CHECKS = 0;
 
-DROP TABLE IF EXISTS `inventario_auditoria`;
-DROP TABLE IF EXISTS `inventario_bajas`;
-DROP TABLE IF EXISTS `inventario_mantenimientos`;
-DROP TABLE IF EXISTS `inventario_movimientos`;
-DROP TABLE IF EXISTS `inventario_asignaciones`;
-DROP TABLE IF EXISTS `inventario_productos`;
-DROP TABLE IF EXISTS `inventario_responsables`;
-DROP TABLE IF EXISTS `inventario_ubicaciones`;
-DROP TABLE IF EXISTS `inventario_categorias`;
 DROP TABLE IF EXISTS `incidencia_participantes`;
 DROP TABLE IF EXISTS `incidencias`;
 DROP TABLE IF EXISTS `calificaciones`;
