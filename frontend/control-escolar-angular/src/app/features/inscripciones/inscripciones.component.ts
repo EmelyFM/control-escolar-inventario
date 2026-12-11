@@ -63,8 +63,8 @@ import { NotifyService } from '../../core/services/notify.service';
               </select>
             </div>
             <div class="col-md-3">
-              <label class="form-label small mb-1">Ciclo Destino</label>
-              <select class="form-select form-select-sm" [(ngModel)]="promo.id_ciclo_destino">
+              <label class="form-label small mb-1">Ciclo Destino (Actual Activo)</label>
+              <select class="form-select form-select-sm" [(ngModel)]="promo.id_ciclo_destino" disabled>
                 @for (c of ciclos(); track c.id_ciclo) {
                   <option [ngValue]="c.id_ciclo">{{ c.nombre }} {{ c.activo == 1 ? '(Activo)' : '' }}</option>
                 }
@@ -292,8 +292,12 @@ export class InscripcionesComponent implements OnInit {
         this.ciclos.set(list);
         const activo = list.find((c) => Number(c.activo) === 1) ?? list[0];
         if (activo) {
-          this.promo.id_ciclo_origen = activo.id_ciclo;
           this.promo.id_ciclo_destino = activo.id_ciclo;
+          const previos = list
+            .filter((c) => c.id_ciclo !== activo.id_ciclo && c.fecha_inicio < activo.fecha_inicio)
+            .sort((a, b) => b.fecha_inicio.localeCompare(a.fecha_inicio));
+          const previo = previos[0] ?? list.find((c) => c.id_ciclo !== activo.id_ciclo) ?? activo;
+          this.promo.id_ciclo_origen = previo.id_ciclo;
         }
       },
     });
