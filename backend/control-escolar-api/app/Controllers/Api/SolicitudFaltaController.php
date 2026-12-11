@@ -120,74 +120,137 @@ final class SolicitudFaltaController extends BaseApiController
         };
 
         $pdf = new FPDF('L', 'mm', 'Letter');
-        $pdf->SetMargins(12, 12, 12);
-        $pdf->SetAutoPageBreak(true, 15);
+        $pdf->SetMargins(10, 10, 10);
+        $pdf->SetAutoPageBreak(false);
         $pdf->AddPage();
 
-        // Encabezado institucional
+        // Encabezado institucional (ancho útil: 259 mm en Letter Landscape)
         $pdf->SetFillColor(27, 57, 106);
-        $pdf->Rect(12, 12, 255, 20, 'F');
+        $pdf->Rect(10, 10, 259, 20, 'F');
         $pdf->SetFillColor(122, 28, 51);
-        $pdf->Rect(12, 32, 255, 2, 'F');
+        $pdf->Rect(10, 30, 259, 2, 'F');
 
         $pdf->SetTextColor(255, 255, 255);
         $pdf->SetFont('Arial', 'B', 13);
-        $pdf->SetXY(16, 15);
+        $pdf->SetXY(14, 13);
         $pdf->Cell(195, 6, $txt('ESCUELA TELESECUNDARIA — CONTROL ESCOLAR'), 0, 1);
         $pdf->SetFont('Arial', '', 10);
-        $pdf->SetX(16);
+        $pdf->SetX(14);
         $pdf->Cell(195, 6, $txt('Lista de Solicitudes de Faltas de Docentes'), 0, 0);
 
         $pdf->SetFont('Arial', '', 9);
-        $pdf->SetXY(205, 16);
+        $pdf->SetXY(207, 14);
         $pdf->Cell(58, 5, $txt('Fecha: ' . date('d/m/Y H:i')), 0, 1, 'R');
-        $pdf->SetX(205);
+        $pdf->SetX(207);
         $pdf->Cell(58, 5, $txt('Registros: ' . count($items)), 0, 1, 'R');
 
-        $pdf->SetY(38);
+        $pdf->SetY(36);
         $pdf->SetTextColor(30, 30, 30);
 
         $headers = ['#', 'Docente', 'Fecha Falta', 'Motivo', 'Estado', 'Respuesta', 'Confirmado Por', 'F. Confirmación', 'Firma del Docente'];
-        $widths = [8, 48, 22, 42, 22, 33, 25, 22, 33];
+        $widths = [8, 48, 22, 48, 22, 36, 27, 20, 28];
 
-        $pdf->SetFillColor(235, 240, 248);
-        $pdf->SetFont('Arial', 'B', 8);
-        foreach ($headers as $i => $h) {
-            $pdf->Cell($widths[$i], 7, $txt($h), 1, 0, 'C', true);
-        }
-        $pdf->Ln();
+        $drawTableHeader = static function () use ($pdf, $headers, $widths, $txt): void {
+            $pdf->SetFillColor(235, 240, 248);
+            $pdf->SetFont('Arial', 'B', 7.5);
+            foreach ($headers as $i => $h) {
+                $pdf->Cell($widths[$i], 7, $txt($h), 1, 0, 'C', true);
+            }
+            $pdf->Ln();
+            $pdf->SetFont('Arial', '', 7.5);
+        };
 
-        $pdf->SetFont('Arial', '', 7.5);
+        $calcLines = static function (float $w, string $text) use ($pdf): int {
+            $maxW = max(2.0, $w - 2.0);
+            $paragraphs = explode("\n", str_replace("\r", '', $text));
+            $lines = 0;
+            foreach ($paragraphs as $p) {
+                $words = preg_split('/\s+/', trim($p)) ?: [''];
+                $line = '';
+                foreach ($words as $word) {
+                    $test = $line === '' ? $word : $line . ' ' . $word;
+                    if ($pdf->GetStringWidth($test) <= $maxW) {
+                        $line = $test;
+                    } else {
+                        if ($line !== '') {
+                            $lines++;
+                        }
+                        // Si una palabra sola supera el ancho de la celda, dividirla
+                        while ($pdf->GetStringWidth($word) > $maxW && strlen($word) > 1) {
+                            $cut = '';
+                            for ($k = 0; $k < strlen($word); $k++) {
+                                if ($pdf->GetStringWidth($cut . $word[$k]) > $maxW) {
+                                    break;
+                                }
+                                $cut .= $word[$k];
+                            }
+                            $lines++;
+                            $word = substr($word, max(1, strlen($cut)));
+                        }
+                        $line = $word;
+                    }
+                }
+                $lines++;
+            }
+            return max(1, $lines);
+        };
+
+        $drawTableHeader();
+
         if ($items === []) {
-            $pdf->Cell(array_sum($widths), 9, $txt('No hay solicitudes registradas con los filtros aplicados.'), 1, 1, 'C');
+            $pdf->Cell(array_sum($widths), 10, $txt('No hay solicitudes registradas con los filtros aplicados.'), 1, 1, 'C');
         } else {
             foreach ($items as $idx => $r) {
                 $vals = [
-                    (string) ($idx + 1),
-                    mb_strimwidth((string) ($r['docente_nombre'] ?? ''), 0, 30, '...'),
-                    (string) ($r['fecha_falta'] ?? ''),
-                    mb_strimwidth((string) ($r['motivo'] ?: '-'), 0, 26, '...'),
-                    (string) ($r['estado'] ?? ''),
-                    mb_strimwidth((string) ($r['mensaje_respuesta'] ?? ''), 0, 21, '...'),
-                    mb_strimwidth((string) ($r['confirmado_por_nombre'] ?: '-'), 0, 16, '...'),
-                    $r['fecha_confirmacion'] ? substr((string) $r['fecha_confirmacion'], 0, 10) : '-',
+                    $txt((string) ($idx + 1)),
+                    $txt((string) ($r['docente_nombre'] ?? '')),
+                    $txt((string) ($r['fecha_falta'] ?? '')),
+                    $txt((string) ($r['motivo'] ?: '-')),
+                    $txt((string) ($r['estado'] ?? '')),
+                    $txt((string) ($r['mensaje_respuesta'] ?? '')),
+                    $txt((string) ($r['confirmado_por_nombre'] ?: '-')),
+                    $txt($r['fecha_confirmacion'] ? substr((string) $r['fecha_confirmacion'], 0, 10) : '-'),
                     '',
                 ];
+
+                $maxLines = 1;
                 foreach ($vals as $i => $val) {
-                    $pdf->Cell($widths[$i], 9, $txt($val), 1, 0, $i === 0 || $i === 2 || $i === 4 || $i === 7 ? 'C' : 'L');
+                    if ($val !== '') {
+                        $maxLines = max($maxLines, $calcLines((float) $widths[$i], $val));
+                    }
                 }
-                $pdf->Ln();
+                $lineH = 4.2;
+                $rowH = max(10.0, $maxLines * $lineH + 2.0);
+
+                if ($pdf->GetY() + $rowH > 198) {
+                    $pdf->AddPage();
+                    $drawTableHeader();
+                }
+
+                $xStart = 10.0;
+                $yStart = $pdf->GetY();
+                $x = $xStart;
+                foreach ($vals as $i => $val) {
+                    $w = (float) $widths[$i];
+                    $pdf->Rect($x, $yStart, $w, $rowH);
+                    if ($val !== '') {
+                        $align = in_array($i, [0, 2, 4, 7], true) ? 'C' : 'L';
+                        $pdf->SetXY($x + 0.8, $yStart + 1.0);
+                        $pdf->MultiCell($w - 1.6, $lineH, $val, 0, $align);
+                    }
+                    $x += $w;
+                }
+                $pdf->SetXY($xStart, $yStart + $rowH);
             }
         }
 
         // Cuadro vacío abajo de la tabla para firma de confirmación del Director
-        $pdf->Ln(8);
-        if ($pdf->GetY() > 155) {
+        if ($pdf->GetY() + 40 > 202) {
             $pdf->AddPage();
         }
-        $yBox = $pdf->GetY() + 2;
+        $yBox = $pdf->GetY() + 6;
         $boxWidth = 100;
-        $boxHeight = 28;
+        $boxHeight = 26;
         $xBox = 89.5;
 
         $pdf->Rect($xBox, $yBox, $boxWidth, $boxHeight);
