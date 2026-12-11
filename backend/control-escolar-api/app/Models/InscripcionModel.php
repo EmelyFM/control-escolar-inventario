@@ -176,6 +176,65 @@ final class InscripcionModel extends BaseSchoolModel
         ];
     }
 
+    /**
+     * Promueve alumnos seleccionados hacia un ciclo/grupo destino, actualizando grupo si ya están en el ciclo destino.
+     *
+     * @param int[] $idsAlumnos
+     * @return array{insertados: int, actualizados: int, omitidos: int}
+     */
+    public function promoverMasivo(
+        array $idsAlumnos,
+        int $idGrupoDestino,
+        int $idCicloDestino,
+        string $fechaInscripcion,
+        bool $actualizarSiExiste = true
+    ): array {
+        $insertados = 0;
+        $actualizados = 0;
+        $omitidos = 0;
+
+        $this->db->transStart();
+        try {
+            foreach ($idsAlumnos as $idAlumno) {
+                $row = $this->db->query(
+                    "SELECT id_inscripcion FROM inscripciones WHERE id_alumno = ? AND id_ciclo = ? LIMIT 1",
+                    [$idAlumno, $idCicloDestino]
+                )->getRowArray();
+
+                if ($row) {
+                    if ($actualizarSiExiste) {
+                        $this->db->query(
+                            "UPDATE inscripciones SET id_grupo = ?, fecha_inscripcion = ?, estado = 'ACTIVA' WHERE id_inscripcion = ?",
+                            [$idGrupoDestino, $fechaInscripcion, (int) $row['id_inscripcion']]
+                        );
+                        $actualizados++;
+                    } else {
+                        $omitidos++;
+                    }
+                    continue;
+                }
+
+                $this->db->query(
+                    "INSERT INTO inscripciones (id_alumno, id_grupo, id_ciclo, fecha_inscripcion, estado)
+                     VALUES (?, ?, ?, ?, 'ACTIVA')",
+                    [$idAlumno, $idGrupoDestino, $idCicloDestino, $fechaInscripcion]
+                );
+                $insertados++;
+            }
+
+            $this->db->transComplete();
+        } catch (Throwable $e) {
+            $this->db->transRollback();
+            throw $e;
+        }
+
+        return [
+            'insertados'   => $insertados,
+            'actualizados' => $actualizados,
+            'omitidos'     => $omitidos,
+        ];
+    }
+
     public function getCandidatosPromocion(int $idCicloOrigen, int $idGrupoOrigen, int $idCicloDestino): array
     {
         $sql = "SELECT

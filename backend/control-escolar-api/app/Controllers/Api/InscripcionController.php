@@ -213,6 +213,18 @@ final class InscripcionController extends BaseApiController
         if (!$grupoDestino || (int) $grupoDestino['activo'] !== 1) {
             return $this->jsonError('Selecciona un grupo destino activo válido.', 422);
         }
+
+        $idCicloDestino = !empty($payload['id_ciclo_destino'])
+            ? (int) $payload['id_ciclo_destino']
+            : $idCicloActivo;
+        if (!$this->cicloModel->findById($idCicloDestino)) {
+            return $this->jsonError('Selecciona un ciclo escolar destino válido.', 422);
+        }
+
+        $actualizarSiExiste = array_key_exists('actualizar_si_existe', $payload)
+            ? (bool) $payload['actualizar_si_existe']
+            : true;
+
         if (!SchoolValidator::isValidDate($fecha)) {
             return $this->jsonError('La fecha de reinscripción no es válida.', 422);
         }
@@ -224,14 +236,15 @@ final class InscripcionController extends BaseApiController
             }
         }
 
-        $res = $this->model->createMasivo($idsAlumnos, $idGrupoDestino, $idCicloActivo, $fecha, 'ACTIVA');
-        if ($res['insertados'] === 0) {
-            return $this->jsonError('Los alumnos seleccionados ya contaban con inscripción en el ciclo escolar activo.', 409);
+        $res = $this->model->promoverMasivo($idsAlumnos, $idGrupoDestino, $idCicloDestino, $fecha, $actualizarSiExiste);
+        $totalProcesados = $res['insertados'] + $res['actualizados'];
+        if ($totalProcesados === 0) {
+            return $this->jsonError('Los alumnos seleccionados ya contaban con inscripción en el ciclo escolar destino.', 409);
         }
 
-        $msg = "Promoción completada: {$res['insertados']} alumno(s) inscritos en {$grupoDestino['grado_nombre']} \"{$grupoDestino['nombre']}\" para el ciclo activo.";
+        $msg = "Promoción completada: {$totalProcesados} alumno(s) promovido(s) a {$grupoDestino['grado_nombre']} \"{$grupoDestino['nombre']}\".";
         if ($res['omitidos'] > 0) {
-            $msg .= " ({$res['omitidos']} ya estaban inscritos y se omitieron sin duplicar).";
+            $msg .= " ({$res['omitidos']} omitido(s)).";
         }
 
         return $this->jsonCreated($msg, $res);

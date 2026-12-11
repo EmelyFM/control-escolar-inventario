@@ -45,6 +45,8 @@ export class InscripcionesService {
     accion: 'PROMOVER' | 'EGRESAR';
     alumnos: number[];
     id_grupo_destino?: number;
+    id_ciclo_destino?: number;
+    actualizar_si_existe?: boolean;
     fecha_inscripcion?: string;
   }): Observable<ApiResponse<any>> {
     return this.http.post<ApiResponse<any>>(`${this.apiUrl}/inscripciones/promover`, body);
