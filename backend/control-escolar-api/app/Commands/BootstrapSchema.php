@@ -28,6 +28,26 @@ class BootstrapSchema extends BaseCommand
                     "UPDATE usuarios SET password_hash = ? WHERE username IN ('director', 'docente1', 'docente2', 'docente3')",
                     ['$2y$12$MJMmdm5WTZ7IW3xd1KXYbOJCeMhTYxdVzDAEyq6IgWfyS/czTfq3C']
                 );
+                $db->query(
+                    "CREATE TABLE IF NOT EXISTS `solicitudes_faltas_docentes` (
+                      `id_solicitud` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+                      `id_docente` INT UNSIGNED NOT NULL,
+                      `fecha_falta` DATE NOT NULL,
+                      `anio` SMALLINT UNSIGNED NOT NULL,
+                      `motivo` VARCHAR(255) NULL,
+                      `estado` ENUM('PENDIENTE', 'ACEPTADA', 'RECHAZADA') NOT NULL DEFAULT 'PENDIENTE',
+                      `mensaje_respuesta` VARCHAR(255) NULL,
+                      `confirmado_por` INT UNSIGNED NULL,
+                      `fecha_confirmacion` DATETIME NULL,
+                      `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                      `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                      PRIMARY KEY (`id_solicitud`),
+                      KEY `idx_sol_falta_doc_fecha` (`id_docente`, `fecha_falta`),
+                      KEY `idx_sol_falta_estado_anio` (`estado`, `anio`),
+                      CONSTRAINT `fk_sol_falta_docente` FOREIGN KEY (`id_docente`) REFERENCES `docentes` (`id_docente`) ON DELETE CASCADE ON UPDATE CASCADE,
+                      CONSTRAINT `fk_sol_falta_usuario` FOREIGN KEY (`confirmado_por`) REFERENCES `usuarios` (`id_usuario`) ON DELETE SET NULL ON UPDATE CASCADE
+                    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
+                );
                 CLI::write('Base de datos ya inicializada.', 'green');
                 return;
             }

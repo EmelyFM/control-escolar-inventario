@@ -177,3 +177,18 @@ export interface Incidencia {
   registrado_por_nombre: string;
   participantes: IncidenciaParticipante[];
 }
+
+export interface SolicitudFaltaDocente {
+  id_solicitud: number;
+  id_docente: number;
+  docente_nombre?: string;
+  fecha_falta: string;
+  anio: number;
+  motivo: string | null;
+  estado: 'PENDIENTE' | 'ACEPTADA' | 'RECHAZADA';
+  mensaje_respuesta: string | null;
+  confirmado_por: number | null;
+  confirmado_por_nombre?: string | null;
+  fecha_confirmacion: string | null;
+  created_at?: string;
+}

@@ -113,6 +113,18 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/incidencias/incidencias.component').then((m) => m.IncidenciasComponent),
       },
+      {
+        path: 'solicitudes-faltas',
+        canActivate: [roleGuard(['DOCENTE'])],
+        loadComponent: () =>
+          import('./features/docentes/solicitudes-faltas-docente.component').then((m) => m.SolicitudesFaltasDocenteComponent),
+      },
+      {
+        path: 'docentes/solicitudes-faltas',
+        canActivate: [roleGuard(['ADMIN'])],
+        loadComponent: () =>
+          import('./features/docentes/solicitudes-faltas-admin.component').then((m) => m.SolicitudesFaltasAdminComponent),
+      },
       // Inventario Escolar (exclusivo ADMIN)
       {
         path: 'inventario/dashboard',

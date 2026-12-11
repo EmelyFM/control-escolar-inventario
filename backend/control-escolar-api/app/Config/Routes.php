@@ -126,6 +126,14 @@ $routes->group('api/v1', ['namespace' => 'App\Controllers\Api'], static function
             $routes->delete('(:num)', 'IncidenciaController::delete/$1');
         });
 
+        // Solicitudes de Faltas de Docentes
+        $routes->get('solicitudes-faltas', 'SolicitudFaltaController::index');
+        $routes->post('solicitudes-faltas', 'SolicitudFaltaController::create', ['filter' => 'role:DOCENTE']);
+        $routes->post('solicitudes-faltas/(:num)/confirmar', 'SolicitudFaltaController::confirmar/$1', ['filter' => 'role:ADMIN']);
+        $routes->post('solicitudes-faltas/(:num)/rechazar', 'SolicitudFaltaController::rechazar/$1', ['filter' => 'role:ADMIN']);
+        $routes->get('solicitudes-faltas/exportar-pdf', 'SolicitudFaltaController::exportarPdf', ['filter' => 'role:ADMIN']);
+        $routes->get('solicitudes-faltas/exportar-excel', 'SolicitudFaltaController::exportarExcel', ['filter' => 'role:ADMIN']);
+
         // Inventario y Control de Activos Escolares (exclusivo ADMIN - RN-INV-01, RN-INV-14)
         $routes->group('inventario', ['namespace' => 'App\Controllers\Api\Inventario', 'filter' => 'role:ADMIN'], static function (RouteCollection $routes): void {
             $routes->get('dashboard', 'DashboardController::resumen');

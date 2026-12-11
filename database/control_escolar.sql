@@ -819,3 +819,25 @@ INSERT INTO `inventario_categorias` (`nombre`, `descripcion`, `activo`) VALUES
 ('Herramientas', 'Herramientas manuales, eléctricas y de mantenimiento', 1),
 ('Equipo deportivo', 'Balones, redes, colchonetas y material de educación física', 1),
 ('Otros', 'Otros bienes y activos escolares', 1);
+
+-- ============================================================================
+-- MÓDULO: SOLICITUD DE FALTAS DE DOCENTES
+-- ============================================================================
+CREATE TABLE IF NOT EXISTS `solicitudes_faltas_docentes` (
+  `id_solicitud` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `id_docente` INT UNSIGNED NOT NULL,
+  `fecha_falta` DATE NOT NULL,
+  `anio` SMALLINT UNSIGNED NOT NULL,
+  `motivo` VARCHAR(255) NULL,
+  `estado` ENUM('PENDIENTE', 'ACEPTADA', 'RECHAZADA') NOT NULL DEFAULT 'PENDIENTE',
+  `mensaje_respuesta` VARCHAR(255) NULL,
+  `confirmado_por` INT UNSIGNED NULL,
+  `fecha_confirmacion` DATETIME NULL,
+  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id_solicitud`),
+  KEY `idx_sol_falta_doc_fecha` (`id_docente`, `fecha_falta`),
+  KEY `idx_sol_falta_estado_anio` (`estado`, `anio`),
+  CONSTRAINT `fk_sol_falta_docente` FOREIGN KEY (`id_docente`) REFERENCES `docentes` (`id_docente`) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `fk_sol_falta_usuario` FOREIGN KEY (`confirmado_por`) REFERENCES `usuarios` (`id_usuario`) ON DELETE SET NULL ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

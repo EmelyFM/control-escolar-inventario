@@ -86,6 +86,9 @@ import { NotifyService } from '../../core/services/notify.service';
               <a class="nav-link" routerLink="/incidencias" routerLinkActive="active" (click)="closeMobile()">
                 <i class="bi bi-exclamation-triangle"></i> Incidencias
               </a>
+              <a class="nav-link" routerLink="/docentes/solicitudes-faltas" routerLinkActive="active" (click)="closeMobile()">
+                <i class="bi bi-calendar-x"></i> Faltas de Docentes
+              </a>
             }
 
             <button type="button" class="sidebar-section-btn mt-1" (click)="secInventario.set(!secInventario())">
@@ -145,6 +148,9 @@ import { NotifyService } from '../../core/services/notify.service';
             </a>
             <a class="nav-link" routerLink="/reportes/boletas" routerLinkActive="active" (click)="closeMobile()">
               <i class="bi bi-file-earmark-pdf"></i> Boletas PDF
+            </a>
+            <a class="nav-link" routerLink="/solicitudes-faltas" routerLinkActive="active" (click)="closeMobile()">
+              <i class="bi bi-calendar-x"></i> Solicitud de Faltas
             </a>
           }
         </nav>

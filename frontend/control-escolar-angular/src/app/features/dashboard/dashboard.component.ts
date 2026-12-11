@@ -2,8 +2,11 @@ import { CommonModule } from '@angular/common';
 import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit, ViewChild, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import Chart from 'chart.js/auto';
+import { SolicitudFaltaDocente } from '../../core/models/school.model';
 import { AuthService } from '../../core/services/auth.service';
 import { DashboardService } from '../../core/services/dashboard.service';
+import { NotifyService } from '../../core/services/notify.service';
+import { SolicitudesFaltasService } from '../../core/services/solicitudes-faltas.service';
 
 @Component({
   selector: 'app-dashboard',
@@ -28,6 +31,44 @@ import { DashboardService } from '../../core/services/dashboard.service';
         }
       </div>
     </div>
+
+    @if (auth.isAdmin() && solicitudesPendientes().length > 0) {
+      <div class="alert alert-warning border-warning shadow-sm mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span class="fw-bold">
+            <i class="bi bi-bell-fill me-1"></i>Solicitudes de faltas de docentes pendientes ({{ solicitudesPendientes().length }})
+          </span>
+          <a routerLink="/docentes/solicitudes-faltas" class="btn btn-sm btn-outline-dark">Ver todas y exportar</a>
+        </div>
+        @for (s of solicitudesPendientes(); track s.id_solicitud) {
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 py-1 border-top border-warning-subtle">
+            <span>
+              El docente <strong>{{ s.docente_nombre }}</strong> solicitó falta el día <strong>{{ s.fecha_falta }}</strong>
+              @if (s.motivo) { — <span class="text-muted">{{ s.motivo }}</span> }
+            </span>
+            <button class="btn btn-success btn-sm" (click)="confirmarSolicitud(s)">
+              <i class="bi bi-check-lg me-1"></i>Confirmar
+            </button>
+          </div>
+        }
+      </div>
+    }
+
+    @if (auth.isDocente() && misSolicitudes().length > 0) {
+      @for (s of misSolicitudes().slice(0, 3); track s.id_solicitud) {
+        @if (s.estado === 'ACEPTADA') {
+          <div class="alert alert-success d-flex justify-content-between align-items-center py-2 mb-2">
+            <span><i class="bi bi-check-circle-fill me-2"></i><strong>{{ s.fecha_falta }}:</strong> Se aceptó su solicitud</span>
+            <a routerLink="/solicitudes-faltas" class="btn btn-sm btn-outline-success">Ver solicitudes</a>
+          </div>
+        } @else if (s.estado === 'PENDIENTE') {
+          <div class="alert alert-warning d-flex justify-content-between align-items-center py-2 mb-2">
+            <span><i class="bi bi-hourglass-split me-2"></i><strong>{{ s.fecha_falta }}:</strong> Su solicitud está pendiente</span>
+            <a routerLink="/solicitudes-faltas" class="btn btn-sm btn-outline-dark">Ver solicitudes</a>
+          </div>
+        }
+      }
+    }
 
     @if (loading()) {
       <div class="text-center py-5">
@@ -165,6 +206,8 @@ import { DashboardService } from '../../core/services/dashboard.service';
 export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
   readonly auth = inject(AuthService);
   private readonly dashboardService = inject(DashboardService);
+  private readonly solicitudesService = inject(SolicitudesFaltasService);
+  private readonly notify = inject(NotifyService);
 
   @ViewChild('asistChart') asistCanvas?: ElementRef<HTMLCanvasElement>;
   @ViewChild('aprobChart') aprobCanvas?: ElementRef<HTMLCanvasElement>;
@@ -173,6 +216,8 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
   readonly resumen = signal<any>(null);
   readonly cicloActivo = signal<any>(null);
   readonly periodoActivo = signal<any>(null);
+  readonly solicitudesPendientes = signal<SolicitudFaltaDocente[]>([]);
+  readonly misSolicitudes = signal<SolicitudFaltaDocente[]>([]);
 
   private chartAsist?: Chart<any, any, any>;
   private chartAprob?: Chart<any, any, any>;
@@ -189,6 +234,29 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
       error: () => {
         this.loading.set(false);
       },
+    });
+    this.loadSolicitudes();
+  }
+
+  loadSolicitudes(): void {
+    if (this.auth.isAdmin()) {
+      this.solicitudesService.list({ estado: 'PENDIENTE' }).subscribe({
+        next: (r) => this.solicitudesPendientes.set(r.data.items ?? []),
+      });
+    } else if (this.auth.isDocente()) {
+      this.solicitudesService.list().subscribe({
+        next: (r) => this.misSolicitudes.set(r.data.items ?? []),
+      });
+    }
+  }
+
+  confirmarSolicitud(s: SolicitudFaltaDocente): void {
+    this.solicitudesService.confirmar(s.id_solicitud).subscribe({
+      next: (res) => {
+        this.notify.success(res.message);
+        this.loadSolicitudes();
+      },
+      error: (err) => this.notify.error(err?.error?.message ?? 'Error al confirmar solicitud.'),
     });
   }
 
