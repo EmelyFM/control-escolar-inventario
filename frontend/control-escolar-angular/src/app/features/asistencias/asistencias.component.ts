@@ -137,7 +137,7 @@ import { triggerBlobDownload } from '../../core/utils/download.util';
                 <td class="small">{{ item.motivo_justificacion || '-' }}</td>
                 @if (auth.isAdmin()) {
                   <td class="text-end">
-                    @if (item.estado === 'FALTA') {
+                    @if (item.estado === 'FALTA' || item.estado === 'RETARDO') {
                       <button class="btn btn-sm btn-outline-info" (click)="justificar(item)">Justificar</button>
                     }
                   </td>

@@ -129,10 +129,15 @@ final class AsistenciaController extends BaseApiController
             return $this->jsonError('Debes registrar la asistencia de todos los alumnos activos de tu grupo.', 422);
         }
 
-        $totalGuardados = $this->model->registrarPaseLista($idDocente, $hoy, $limpios);
-        return $this->jsonCreated('Pase de lista guardado y bloqueado correctamente.', [
-            'fecha'     => $hoy,
-            'guardados' => $totalGuardados,
+        $res = $this->model->registrarPaseLista($idDocente, $hoy, $limpios);
+        $msg = 'Pase de lista guardado y bloqueado correctamente.';
+        if ($res['convertidos_falta'] > 0) {
+            $msg .= " ({$res['convertidos_falta']} alumno(s) acumularon 3 retardos y se registró FALTA automática en el día).";
+        }
+        return $this->jsonCreated($msg, [
+            'fecha'             => $hoy,
+            'guardados'         => $res['guardados'],
+            'convertidos_falta' => $res['convertidos_falta'],
         ]);
     }
 
@@ -159,8 +164,8 @@ final class AsistenciaController extends BaseApiController
             return $this->jsonError('El registro de asistencia especificado no existe.', 404);
         }
 
-        if ($registro['estado'] !== 'FALTA') {
-            return $this->jsonError('Únicamente se pueden justificar registros con estado FALTA.', 409);
+        if (!in_array($registro['estado'], ['FALTA', 'RETARDO'], true)) {
+            return $this->jsonError('Únicamente se pueden justificar registros con estado FALTA o RETARDO.', 409);
         }
 
         if (!SchoolValidator::isValidDescriptiveText($motivo, 5, 255)) {

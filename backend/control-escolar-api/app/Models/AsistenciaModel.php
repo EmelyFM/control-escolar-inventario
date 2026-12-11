@@ -59,21 +59,55 @@ final class AsistenciaModel extends BaseSchoolModel
         return array_map(static fn (array $r): int => (int) $r['id_inscripcion'], $rows);
     }
 
-    public function registrarPaseLista(int $idDocente, string $fecha, array $registros): int
+    public function contarRetardosAcumulados(int $idInscripcion): int
+    {
+        $row = $this->db->query(
+            "SELECT COUNT(*) AS total
+             FROM asistencias
+             WHERE id_inscripcion = ?
+               AND estado = 'RETARDO'
+               AND id_asistencia > COALESCE((
+                   SELECT MAX(id_asistencia)
+                   FROM asistencias
+                   WHERE id_inscripcion = ?
+                     AND estado = 'FALTA'
+                     AND motivo_justificacion = 'Falta automática por acumulación de 3 retardos'
+               ), 0)",
+            [$idInscripcion, $idInscripcion]
+        )->getRowArray();
+
+        return (int) ($row['total'] ?? 0);
+    }
+
+    /**
+     * @return array{guardados: int, convertidos_falta: int}
+     */
+    public function registrarPaseLista(int $idDocente, string $fecha, array $registros): array
     {
         $this->db->transStart();
         try {
             $count = 0;
+            $convertidos = 0;
             foreach ($registros as $item) {
+                $idInscripcion = (int) $item['id_inscripcion'];
+                $estado = (string) $item['estado'];
+                $motivoAuto = null;
+
+                if ($estado === 'RETARDO' && $this->contarRetardosAcumulados($idInscripcion) >= 2) {
+                    $estado = 'FALTA';
+                    $motivoAuto = 'Falta automática por acumulación de 3 retardos';
+                    $convertidos++;
+                }
+
                 $this->db->query(
-                    "INSERT INTO asistencias (id_inscripcion, id_docente, fecha, estado, bloqueada)
-                     VALUES (?, ?, ?, ?, 1)",
-                    [(int) $item['id_inscripcion'], $idDocente, $fecha, $item['estado']]
+                    "INSERT INTO asistencias (id_inscripcion, id_docente, fecha, estado, bloqueada, motivo_justificacion)
+                     VALUES (?, ?, ?, ?, 1, ?)",
+                    [$idInscripcion, $idDocente, $fecha, $estado, $motivoAuto]
                 );
                 $count++;
             }
             $this->db->transComplete();
-            return $count;
+            return ['guardados' => $count, 'convertidos_falta' => $convertidos];
         } catch (Throwable $e) {
             $this->db->transRollback();
             throw $e;
@@ -196,7 +230,7 @@ final class AsistenciaModel extends BaseSchoolModel
                     justificada_por = ?,
                     fecha_justificacion = NOW()
                 WHERE id_asistencia = ?
-                  AND estado = 'FALTA'";
+                  AND estado IN ('FALTA', 'RETARDO')";
 
         $this->db->query($sql, [$motivo, $idAdmin, $idAsistencia]);
         return $this->db->affectedRows() > 0;
@@ -234,6 +268,11 @@ final class AsistenciaModel extends BaseSchoolModel
         ?string $motivo = null,
         ?int $justificadaPor = null
     ): int {
+        if ($estado === 'RETARDO' && $justificadaPor === null && $this->contarRetardosAcumulados($idInscripcion) >= 2) {
+            $estado = 'FALTA';
+            $motivo = 'Falta automática por acumulación de 3 retardos';
+        }
+
         $sql = "INSERT INTO asistencias
                     (id_inscripcion, id_docente, fecha, estado, bloqueada, motivo_justificacion, justificada_por, fecha_justificacion)
                 VALUES
